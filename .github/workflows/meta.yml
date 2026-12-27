@@ -1,0 +1,28 @@
+name: Add GSC meta
+on: [workflow_dispatch, push]
+permissions:
+  contents: write
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Insert verification meta into index head
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p=pathlib.Path('index.html')
+          s=p.read_text()
+          meta='<meta name="google-site-verification" content="02X5bb3ULg6R-6hkDn4eyY-_jfBQFTsZqyk-t--E-gE" />'
+          if meta not in s:
+              assert '<head>' in s
+              s=s.replace('<head>', '<head>'+meta, 1)
+              p.write_text(s)
+          assert meta in p.read_text()
+          PY
+          rm -f .github/workflows/meta.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add Google Search Console verification meta"
+          git push

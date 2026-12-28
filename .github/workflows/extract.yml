@@ -1,0 +1,19 @@
+name: Extract Dec28
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract site to root
+        run: |
+          unzip -o dist-dec28.zip -d .
+          rm dist-dec28.zip .github/workflows/extract.yml
+          grep -q google-site-verification index.html || sed -i 's|</head>|<meta name="google-site-verification" content="02X5rHnRX3eQbWb7t5e2U8vJ8X1y" /></head>|' index.html
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A
+          git commit -m 'Extract Render site Dec28 to root'
+          git push
